@@ -1,3 +1,8 @@
-# Frontend starter
-Build game UIs that call the backend APIs.
-Endpoints include /api/games/slots, /api/wallet/deposit, /api/admin/withdrawals/pending
+# Frontend
+
+Open `index.html` in a browser for the player UI.
+Open `admin.html` for the admin panel.
+
+Requires the backend running on http://localhost:3000
+
+No build step needed (uses Tailwind CDN).
