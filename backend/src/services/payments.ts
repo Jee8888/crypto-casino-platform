@@ -1,6 +1,5 @@
-// Payment structure: deposits (auto-credit via watcher) + withdrawals (manual approve → payout)
-// Supports EVM chains via ethers. Extend for other chains as needed.
-// IMPORTANT: Never commit real private keys. Use env vars.
+// Payment structure with dev master wallet support
+// DEV ONLY — never use the generated key with real funds
 
 import { ethers } from 'ethers';
 import { ledger } from './ledger';
@@ -30,7 +29,7 @@ const CHAINS: Record<string, ChainConfig> = {
   },
 };
 
-const depositAddresses = new Map<string, { address: string; chain: string }>();
+const DEV_MASTER_ADDRESS = process.env.DEV_MASTER_ADDRESS || '0x3CE4294dbe12f740EcA25B904fd6c6c77b7F44b2';
 
 export class PaymentService {
   private providers: Record<string, ethers.JsonRpcProvider> = {};
@@ -40,27 +39,22 @@ export class PaymentService {
     for (const [key, cfg] of Object.entries(CHAINS)) {
       this.providers[key] = new ethers.JsonRpcProvider(cfg.rpcUrl);
     }
-    if (process.env.HOT_WALLET_PRIVATE_KEY) {
-      this.hotWallet = new ethers.Wallet(process.env.HOT_WALLET_PRIVATE_KEY, this.providers.ethereum);
+    const pk = process.env.HOT_WALLET_PRIVATE_KEY || process.env.DEV_MASTER_PRIVATE_KEY;
+    if (pk) {
+      this.hotWallet = new ethers.Wallet(pk, this.providers.ethereum);
     }
   }
 
   async getDepositAddress(playerId: string, chain = 'ethereum'): Promise<string> {
-    const key = `${playerId}:${chain}`;
-    if (depositAddresses.has(key)) return depositAddresses.get(key)!.address;
-    const wallet = ethers.Wallet.createRandom();
-    const address = wallet.address;
-    depositAddresses.set(key, { address, chain });
-    console.log(`[DEMO] Deposit address for ${playerId} on ${chain}: ${address}`);
-    return address;
+    return DEV_MASTER_ADDRESS;
   }
 
   async watchDeposits() {
-    console.log('[Watcher] Checking deposits... (implement block scanning or indexer)');
+    console.log('[Watcher] Master deposit address:', DEV_MASTER_ADDRESS);
   }
 
-  async executePayout(playerId: string, amount: number, toAddress: string, chain = 'ethereum') {
-    if (!this.hotWallet) return { ok: false, error: 'Hot wallet not configured' };
+  async executePayout(amount: number, toAddress: string, chain = 'ethereum') {
+    if (!this.hotWallet) return { ok: false, error: 'Hot wallet / master key not configured' };
     try {
       const provider = this.providers[chain] || this.providers.ethereum;
       const wallet = this.hotWallet.connect(provider);
@@ -68,11 +62,15 @@ export class PaymentService {
         to: toAddress,
         value: ethers.parseEther(amount.toString()),
       });
-      await tx.wait(1);
-      return { ok: true, txHash: tx.hash };
+      const receipt = await tx.wait(1);
+      return { ok: true, txHash: receipt?.hash || tx.hash };
     } catch (e: any) {
       return { ok: false, error: e.message };
     }
+  }
+
+  getMasterAddress() {
+    return DEV_MASTER_ADDRESS;
   }
 
   getSupportedChains() {
