@@ -3,179 +3,125 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Crypto Casino — Player</title>
+  <title>Crypto Casino</title>
   <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700&family=Inter:wght@400;600&display=swap" rel="stylesheet">
   <style>
-    body { background: #0f172a; color: #e2e8f0; }
-    .slot-reel { font-family: monospace; letter-spacing: 0.2em; }
-    .win-flash { animation: flash 0.6s ease; }
-    @keyframes flash { 0%,100% { background: transparent; } 50% { background: #22c55e33; } }
+    body { background: radial-gradient(ellipse at top, #1e1b4b 0%, #0f172a 50%, #020617 100%); font-family: 'Inter', sans-serif; }
+    .font-display { font-family: 'Orbitron', sans-serif; }
+    .gold { color: #fbbf24; }
+    .reel { background: linear-gradient(180deg, #1e293b, #0f172a); border: 2px solid #fbbf24; border-radius: 12px; overflow: hidden; height: 180px; position: relative; }
+    .reel-inner { transition: transform 0.8s cubic-bezier(0.2, 0.8, 0.2, 1); }
+    .symbol { height: 60px; display: flex; align-items: center; justify-content: center; font-size: 2rem; font-weight: bold; }
+    .win-glow { animation: glow 1s ease-in-out infinite alternate; }
+    @keyframes glow { from { box-shadow: 0 0 10px #fbbf24; } to { box-shadow: 0 0 30px #fbbf24, 0 0 60px #f59e0b; } }
+    .pulse-win { animation: pulse 0.5s ease; }
+    @keyframes pulse { 50% { transform: scale(1.05); } }
+    .table-felt { background: radial-gradient(circle, #065f46, #064e3b); }
   </style>
 </head>
-<body class="min-h-screen">
-  <div class="max-w-6xl mx-auto p-4">
-    <header class="flex justify-between items-center mb-6">
-      <h1 class="text-2xl font-bold text-amber-400">Crypto Casino</h1>
-      <div class="flex gap-4 items-center">
-        <div class="bg-slate-800 px-4 py-2 rounded-lg">
-          Balance: <span id="balance" class="text-green-400 font-mono">0.00</span>
+<body class="text-slate-100 min-h-screen">
+  <div class="max-w-7xl mx-auto p-4">
+    <header class="flex justify-between items-center mb-6 bg-slate-900/80 backdrop-blur rounded-2xl p-4 border border-amber-500/30">
+      <div class="font-display text-2xl gold tracking-wider">CRYPTO CASINO</div>
+      <div class="flex items-center gap-4">
+        <div class="bg-slate-800 px-5 py-2 rounded-xl border border-slate-700">
+          <span class="text-xs text-slate-400">BALANCE</span>
+          <div id="balance" class="text-xl font-mono text-emerald-400">0.00</div>
         </div>
-        <input id="playerId" placeholder="Player ID" class="bg-slate-800 px-3 py-2 rounded" value="player1">
-        <button onclick="loadBalance()" class="bg-slate-700 px-3 py-2 rounded">Refresh</button>
-        <a href="admin.html" class="text-sm text-slate-400 underline">Admin</a>
+        <input id="playerId" class="bg-slate-800 border border-slate-600 rounded-lg px-3 py-2 w-32" value="player1">
+        <button onclick="loadBalance()" class="bg-slate-700 hover:bg-slate-600 px-4 py-2 rounded-lg text-sm">Refresh</button>
+        <a href="admin.html" class="text-xs text-slate-400 hover:text-amber-400">Admin</a>
       </div>
     </header>
-
-    <div class="grid grid-cols-1 lg:grid-cols-4 gap-4">
+    <div class="grid grid-cols-1 lg:grid-cols-5 gap-4">
       <div class="lg:col-span-1 space-y-4">
-        <div class="bg-slate-800 p-4 rounded-xl">
-          <h2 class="font-semibold mb-2">Wallet</h2>
-          <input id="depositAmt" type="number" placeholder="Amount" class="w-full bg-slate-700 px-2 py-1 rounded mb-2">
-          <button onclick="deposit()" class="w-full bg-green-600 py-2 rounded mb-2">Deposit</button>
-          <input id="withdrawAmt" type="number" placeholder="Amount" class="w-full bg-slate-700 px-2 py-1 rounded mb-2">
-          <button onclick="withdraw()" class="w-full bg-amber-600 py-2 rounded">Request Withdraw</button>
+        <div class="bg-slate-900/80 rounded-2xl p-4 border border-slate-700">
+          <h3 class="font-semibold mb-3 gold">Wallet</h3>
+          <input id="depositAmt" type="number" placeholder="Deposit amount" class="w-full bg-slate-800 border border-slate-600 rounded px-3 py-2 mb-2">
+          <button onclick="deposit()" class="w-full bg-emerald-600 hover:bg-emerald-500 py-2 rounded-lg font-semibold mb-3">Deposit</button>
+          <input id="withdrawAmt" type="number" placeholder="Withdraw amount" class="w-full bg-slate-800 border border-slate-600 rounded px-3 py-2 mb-2">
+          <button onclick="withdraw()" class="w-full bg-amber-600 hover:bg-amber-500 py-2 rounded-lg font-semibold">Request Withdraw</button>
           <p id="walletMsg" class="text-xs mt-2 text-slate-400"></p>
         </div>
-        <div class="bg-slate-800 p-4 rounded-xl">
-          <h2 class="font-semibold mb-2">Games</h2>
-          <button onclick="showSlots()" class="w-full text-left py-1 hover:text-amber-400">Slots (10 machines)</button>
-          <button onclick="showBaccarat()" class="w-full text-left py-1 hover:text-amber-400">Baccarat</button>
-          <button onclick="showBlackjack()" class="w-full text-left py-1 hover:text-amber-400">Blackjack</button>
+        <div class="bg-slate-900/80 rounded-2xl p-4 border border-slate-700">
+          <h3 class="font-semibold mb-3 gold">Games</h3>
+          <button onclick="showView('slots')" class="w-full text-left py-2 px-3 rounded hover:bg-slate-800">Slots</button>
+          <button onclick="showView('baccarat')" class="w-full text-left py-2 px-3 rounded hover:bg-slate-800">Baccarat</button>
+          <button onclick="showView('blackjack')" class="w-full text-left py-2 px-3 rounded hover:bg-slate-800">Blackjack</button>
         </div>
       </div>
-
-      <div class="lg:col-span-3">
-        <div id="slotsView" class="hidden">
-          <h2 class="text-xl mb-4">Choose Your Slot</h2>
-          <div id="slotList" class="grid grid-cols-2 md:grid-cols-3 gap-3 mb-6"></div>
-          <div id="slotPlay" class="hidden bg-slate-800 p-6 rounded-xl">
-            <h3 id="slotName" class="text-lg font-bold mb-2"></h3>
-            <p id="slotTheme" class="text-sm text-slate-400 mb-4"></p>
-            <div id="slotGrid" class="slot-reel text-center text-2xl mb-4 p-4 bg-slate-900 rounded"></div>
-            <div class="flex gap-2 mb-4">
-              <input id="slotBet" type="number" value="1" class="bg-slate-700 px-3 py-2 rounded w-24">
-              <button onclick="spinSlot()" class="bg-amber-500 text-black px-6 py-2 rounded font-bold">SPIN</button>
+      <div class="lg:col-span-4">
+        <div id="view-slots" class="hidden">
+          <div class="bg-slate-900/80 rounded-2xl p-6 border border-amber-500/20">
+            <h2 class="font-display text-xl gold mb-4">Slot Machines</h2>
+            <div id="slotList" class="grid grid-cols-2 md:grid-cols-5 gap-3 mb-6"></div>
+            <div id="slotMachine" class="hidden">
+              <div class="text-center mb-4">
+                <h3 id="slotTitle" class="font-display text-2xl gold"></h3>
+                <p id="slotSub" class="text-sm text-slate-400"></p>
+              </div>
+              <div class="flex justify-center gap-2 mb-6" id="reels"></div>
+              <div class="flex justify-center gap-3">
+                <input id="slotBet" type="number" value="1" class="bg-slate-800 border border-slate-600 rounded px-4 py-2 w-24 text-center">
+                <button onclick="spin()" id="spinBtn" class="bg-gradient-to-r from-amber-500 to-amber-600 text-black font-bold px-10 py-3 rounded-xl text-lg">SPIN</button>
+              </div>
+              <div id="slotResult" class="text-center mt-4 text-xl font-semibold"></div>
             </div>
-            <div id="slotResult" class="text-center text-lg"></div>
           </div>
         </div>
-
-        <div id="baccaratView" class="hidden bg-slate-800 p-6 rounded-xl">
-          <h2 class="text-xl mb-4">Baccarat</h2>
-          <div class="flex gap-4 mb-4">
-            <button onclick="playBaccarat('player')" class="bg-blue-600 px-6 py-3 rounded">Player</button>
-            <button onclick="playBaccarat('banker')" class="bg-red-600 px-6 py-3 rounded">Banker</button>
-            <button onclick="playBaccarat('tie')" class="bg-yellow-600 px-6 py-3 rounded">Tie</button>
+        <div id="view-baccarat" class="hidden">
+          <div class="table-felt rounded-2xl p-8 border-4 border-amber-600/50">
+            <h2 class="font-display text-2xl text-center gold mb-6">Baccarat</h2>
+            <div class="flex justify-center gap-8 mb-6">
+              <div class="text-center"><div class="text-sm">PLAYER</div><div id="baccPlayer" class="text-3xl mt-2">—</div></div>
+              <div class="text-center"><div class="text-sm">BANKER</div><div id="baccBanker" class="text-3xl mt-2">—</div></div>
+            </div>
+            <div class="flex justify-center gap-4 mb-4">
+              <button onclick="playBacc('player')" class="bg-blue-600 px-8 py-3 rounded-xl font-bold">PLAYER</button>
+              <button onclick="playBacc('banker')" class="bg-red-600 px-8 py-3 rounded-xl font-bold">BANKER</button>
+              <button onclick="playBacc('tie')" class="bg-yellow-600 px-8 py-3 rounded-xl font-bold">TIE</button>
+            </div>
+            <div class="text-center"><input id="baccBet" type="number" value="10" class="bg-slate-900/50 border border-slate-600 rounded px-4 py-2 w-24 text-center"></div>
+            <div id="baccResult" class="text-center mt-4 text-lg"></div>
           </div>
-          <input id="baccBet" type="number" value="10" class="bg-slate-700 px-3 py-2 rounded mb-4">
-          <div id="baccResult" class="text-lg"></div>
         </div>
-
-        <div id="blackjackView" class="hidden bg-slate-800 p-6 rounded-xl">
-          <h2 class="text-xl mb-4">Blackjack</h2>
-          <input id="bjBet" type="number" value="10" class="bg-slate-700 px-3 py-2 rounded mb-4">
-          <button onclick="playBlackjack()" class="bg-green-600 px-6 py-2 rounded">Deal</button>
-          <div id="bjResult" class="mt-4 text-lg"></div>
+        <div id="view-blackjack" class="hidden">
+          <div class="table-felt rounded-2xl p-8 border-4 border-amber-600/50">
+            <h2 class="font-display text-2xl text-center gold mb-6">Blackjack</h2>
+            <div class="grid grid-cols-2 gap-8 mb-6">
+              <div><div class="text-sm mb-2">DEALER</div><div id="bjDealer" class="text-2xl">—</div></div>
+              <div><div class="text-sm mb-2">PLAYER</div><div id="bjPlayer" class="text-2xl">—</div></div>
+            </div>
+            <div class="text-center">
+              <input id="bjBet" type="number" value="10" class="bg-slate-900/50 border border-slate-600 rounded px-4 py-2 w-24 text-center mr-3">
+              <button onclick="playBJ()" class="bg-emerald-600 px-8 py-3 rounded-xl font-bold">DEAL</button>
+            </div>
+            <div id="bjResult" class="text-center mt-4 text-lg"></div>
+          </div>
         </div>
-
-        <div id="welcome" class="bg-slate-800 p-8 rounded-xl text-center">
-          <h2 class="text-2xl mb-2">Welcome</h2>
-          <p class="text-slate-400">Select a game from the sidebar. Deposits are instant. Withdrawals require approval.</p>
+        <div id="view-home" class="bg-slate-900/80 rounded-2xl p-12 text-center border border-slate-700">
+          <div class="font-display text-4xl gold mb-4">WELCOME</div>
+          <p class="text-slate-400">Choose a game. Deposits are instant. Withdrawals require approval.</p>
         </div>
       </div>
     </div>
   </div>
-
   <script>
     const API = 'http://localhost:3000/api';
-    let currentMachine = null;
-
-    async function api(path, opts = {}) {
-      const res = await fetch(API + path, {
-        headers: { 'Content-Type': 'application/json' },
-        ...opts
-      });
-      return res.json();
-    }
-
-    function getPlayer() { return document.getElementById('playerId').value || 'player1'; }
-
-    async function loadBalance() {
-      const data = await api('/wallet/balance/' + getPlayer());
-      document.getElementById('balance').textContent = (data.balance || 0).toFixed(2);
-    }
-
-    async function deposit() {
-      const amt = parseFloat(document.getElementById('depositAmt').value);
-      const res = await api('/wallet/deposit', { method: 'POST', body: JSON.stringify({ playerId: getPlayer(), amount: amt }) });
-      document.getElementById('walletMsg').textContent = res.message || res.error;
-      loadBalance();
-    }
-
-    async function withdraw() {
-      const amt = parseFloat(document.getElementById('withdrawAmt').value);
-      const res = await api('/wallet/withdraw', { method: 'POST', body: JSON.stringify({ playerId: getPlayer(), amount: amt }) });
-      document.getElementById('walletMsg').textContent = res.message || res.error;
-      loadBalance();
-    }
-
-    function hideAll() {
-      ['slotsView','baccaratView','blackjackView','welcome'].forEach(id => document.getElementById(id).classList.add('hidden'));
-    }
-
-    async function showSlots() {
-      hideAll();
-      document.getElementById('slotsView').classList.remove('hidden');
-      const data = await api('/games/slots');
-      const list = document.getElementById('slotList');
-      list.innerHTML = data.machines.map(m => `
-        <button onclick="selectSlot('${m.id}')" class="bg-slate-700 p-3 rounded-lg text-left hover:bg-slate-600">
-          <div class="font-semibold">${m.name}</div>
-          <div class="text-xs text-slate-400">${m.theme} · ${m.volatility}</div>
-        </button>
-      `).join('');
-    }
-
-    function selectSlot(id) {
-      currentMachine = id;
-      document.getElementById('slotPlay').classList.remove('hidden');
-      const m = document.querySelector(`[onclick="selectSlot('${id}')"]`);
-      document.getElementById('slotName').textContent = m.querySelector('.font-semibold').textContent;
-      document.getElementById('slotTheme').textContent = m.querySelector('.text-xs').textContent;
-    }
-
-    async function spinSlot() {
-      if (!currentMachine) return;
-      const bet = parseFloat(document.getElementById('slotBet').value);
-      const res = await api('/games/slots/spin', { method: 'POST', body: JSON.stringify({ playerId: getPlayer(), bet, machineId: currentMachine }) });
-      if (res.error) { document.getElementById('slotResult').textContent = res.error; return; }
-      const grid = res.grid.map(reel => reel.join(' ')).join('<br>');
-      document.getElementById('slotGrid').innerHTML = grid;
-      document.getElementById('slotResult').innerHTML = res.win > 0 ? `<span class="text-green-400 font-bold">WIN ${res.win}</span>` : 'No win';
-      document.getElementById('slotGrid').classList.add('win-flash');
-      setTimeout(() => document.getElementById('slotGrid').classList.remove('win-flash'), 600);
-      loadBalance();
-    }
-
-    function showBaccarat() { hideAll(); document.getElementById('baccaratView').classList.remove('hidden'); }
-    function showBlackjack() { hideAll(); document.getElementById('blackjackView').classList.remove('hidden'); }
-
-    async function playBaccarat(side) {
-      const bet = parseFloat(document.getElementById('baccBet').value);
-      const res = await api('/games/baccarat/play', { method: 'POST', body: JSON.stringify({ playerId: getPlayer(), bet, side }) });
-      document.getElementById('baccResult').innerHTML = res.error || `Result: ${res.result} · Payout: ${res.payout} · ${res.edgeNote || ''}`;
-      loadBalance();
-    }
-
-    async function playBlackjack() {
-      const bet = parseFloat(document.getElementById('bjBet').value);
-      const res = await api('/games/blackjack/play', { method: 'POST', body: JSON.stringify({ playerId: getPlayer(), bet }) });
-      document.getElementById('bjResult').innerHTML = res.error || `Result: ${res.result} · Payout: ${res.payout}<br>Player: ${res.player?.join(' ')} · Dealer: ${res.dealer?.join(' ')}`;
-      loadBalance();
-    }
-
-    loadBalance();
-    showSlots();
+    let currentMachine = null, machines = [];
+    async function api(path, opts = {}) { const r = await fetch(API + path, { headers: { 'Content-Type': 'application/json' }, ...opts }); return r.json(); }
+    const pid = () => document.getElementById('playerId').value || 'player1';
+    async function loadBalance() { const d = await api('/wallet/balance/' + pid()); document.getElementById('balance').textContent = (d.balance || 0).toFixed(2); }
+    async function deposit() { const amt = +document.getElementById('depositAmt').value; const res = await api('/wallet/deposit', { method: 'POST', body: JSON.stringify({ playerId: pid(), amount: amt }) }); document.getElementById('walletMsg').textContent = res.message || res.error || ''; loadBalance(); }
+    async function withdraw() { const amt = +document.getElementById('withdrawAmt').value; const res = await api('/wallet/withdraw', { method: 'POST', body: JSON.stringify({ playerId: pid(), amount: amt, toAddress: '0x0000000000000000000000000000000000000000' }) }); document.getElementById('walletMsg').textContent = res.message || res.error || ''; loadBalance(); }
+    function showView(name) { ['slots','baccarat','blackjack','home'].forEach(v => document.getElementById('view-'+v).classList.add('hidden')); document.getElementById('view-'+name).classList.remove('hidden'); if (name === 'slots') loadSlots(); }
+    async function loadSlots() { const data = await api('/games/slots'); machines = data.machines || []; document.getElementById('slotList').innerHTML = machines.map(m => `<button onclick="selectMachine('${m.id}')" class="bg-slate-800 hover:bg-slate-700 border border-slate-600 rounded-xl p-3 text-left"><div class="font-semibold text-sm">${m.name}</div><div class="text-xs text-slate-400">${m.volatility}</div></button>`).join(''); }
+    function selectMachine(id) { currentMachine = id; const m = machines.find(x => x.id === id); document.getElementById('slotMachine').classList.remove('hidden'); document.getElementById('slotTitle').textContent = m.name; document.getElementById('slotSub').textContent = m.theme + ' · ' + m.volatility; document.getElementById('reels').innerHTML = Array(5).fill(0).map(() => `<div class="reel w-20"><div class="reel-inner"><div class="symbol">?</div><div class="symbol">?</div><div class="symbol">?</div></div></div>`).join(''); }
+    async function spin() { if (!currentMachine) return; const btn = document.getElementById('spinBtn'); btn.disabled = true; btn.textContent = 'SPINNING...'; const bet = +document.getElementById('slotBet').value; const res = await api('/games/slots/spin', { method: 'POST', body: JSON.stringify({ playerId: pid(), bet, machineId: currentMachine }) }); if (res.error) { document.getElementById('slotResult').textContent = res.error; } else { const reels = document.querySelectorAll('.reel-inner'); reels.forEach((r, i) => { r.style.transition = 'none'; r.style.transform = 'translateY(0)'; setTimeout(() => { r.style.transition = 'transform 0.8s cubic-bezier(0.2,0.8,0.2,1)'; r.style.transform = 'translateY(-120px)'; const symbols = r.querySelectorAll('.symbol'); if (res.grid && res.grid[i]) symbols[1].textContent = res.grid[i][1] || '?'; }, i * 100); }); setTimeout(() => { document.getElementById('slotResult').innerHTML = res.win > 0 ? `<span class="text-emerald-400">WIN ${res.win.toFixed(2)}</span>` : '<span class="text-slate-400">No win</span>'; if (res.win > 0) document.getElementById('slotMachine').classList.add('win-glow'); setTimeout(() => document.getElementById('slotMachine').classList.remove('win-glow'), 1500); loadBalance(); }, 1000); } btn.disabled = false; btn.textContent = 'SPIN'; }
+    async function playBacc(side) { const bet = +document.getElementById('baccBet').value; const res = await api('/games/baccarat/play', { method: 'POST', body: JSON.stringify({ playerId: pid(), bet, side }) }); if (res.error) { document.getElementById('baccResult').textContent = res.error; return; } document.getElementById('baccPlayer').textContent = (res.player || []).join(' '); document.getElementById('baccBanker').textContent = (res.banker || []).join(' '); document.getElementById('baccResult').innerHTML = `Result: <b>${res.result}</b> · Payout: ${res.payout}`; loadBalance(); }
+    async function playBJ() { const bet = +document.getElementById('bjBet').value; const res = await api('/games/blackjack/play', { method: 'POST', body: JSON.stringify({ playerId: pid(), bet }) }); if (res.error) { document.getElementById('bjResult').textContent = res.error; return; } document.getElementById('bjPlayer').textContent = (res.player || []).join(' '); document.getElementById('bjDealer').textContent = (res.dealer || []).join(' '); document.getElementById('bjResult').innerHTML = `Result: <b>${res.result}</b> · Payout: ${res.payout}`; loadBalance(); }
+    loadBalance(); showView('home');
   </script>
 </body>
 </html>

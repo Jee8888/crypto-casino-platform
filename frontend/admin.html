@@ -3,74 +3,36 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Crypto Casino — Admin</title>
+  <title>Admin — Crypto Casino</title>
   <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700&display=swap" rel="stylesheet">
+  <style>body { background: #0f172a; } .font-display { font-family: 'Orbitron', sans-serif; }</style>
 </head>
-<body class="bg-slate-900 text-slate-100 min-h-screen">
+<body class="text-slate-100 min-h-screen">
   <div class="max-w-5xl mx-auto p-6">
-    <header class="flex justify-between items-center mb-6">
-      <h1 class="text-2xl font-bold text-red-400">Admin Panel</h1>
-      <div class="flex gap-4">
-        <button onclick="loadPending()" class="bg-slate-700 px-4 py-2 rounded">Refresh</button>
-        <a href="index.html" class="text-sm text-slate-400 underline">Player UI</a>
+    <header class="flex justify-between items-center mb-8">
+      <div class="font-display text-2xl text-red-400">ADMIN PANEL</div>
+      <div class="flex gap-3">
+        <button onclick="load()" class="bg-slate-700 hover:bg-slate-600 px-4 py-2 rounded-lg">Refresh</button>
+        <a href="index.html" class="text-sm text-slate-400 hover:text-amber-400 self-center">Player</a>
       </div>
     </header>
-
-    <div class="bg-slate-800 rounded-xl p-6">
-      <h2 class="text-xl mb-4">Pending Withdrawals</h2>
-      <div id="pendingList" class="space-y-3">Loading...</div>
-    </div>
-
-    <div class="mt-6 bg-slate-800 rounded-xl p-6">
-      <h2 class="text-xl mb-4">Quick Actions</h2>
-      <p class="text-sm text-slate-400">All deposits are automatic. Only withdrawals require your approval.</p>
+    <div class="bg-slate-800/80 rounded-2xl p-6 border border-slate-700">
+      <h2 class="text-lg font-semibold mb-4">Pending Withdrawals</h2>
+      <div id="list" class="space-y-3">Loading...</div>
     </div>
   </div>
-
   <script>
     const API = 'http://localhost:3000/api';
-
-    async function api(path, opts = {}) {
-      const res = await fetch(API + path, { headers: { 'Content-Type': 'application/json' }, ...opts });
-      return res.json();
-    }
-
-    async function loadPending() {
+    async function api(p, o = {}) { const r = await fetch(API + p, { headers: { 'Content-Type': 'application/json' }, ...o }); return r.json(); }
+    async function load() {
       const data = await api('/admin/withdrawals/pending');
-      const el = document.getElementById('pendingList');
-      if (!data.length) {
-        el.innerHTML = '<p class="text-slate-400">No pending withdrawals.</p>';
-        return;
-      }
-      el.innerHTML = data.map(tx => `
-        <div class="bg-slate-700 p-4 rounded-lg flex justify-between items-center">
-          <div>
-            <div class="font-mono text-sm">${tx.playerId}</div>
-            <div class="text-lg text-amber-400">${Math.abs(tx.amount).toFixed(2)}</div>
-            <div class="text-xs text-slate-400">${new Date(tx.createdAt).toLocaleString()}</div>
-          </div>
-          <div class="flex gap-2">
-            <button onclick="approve('${tx.id}')" class="bg-green-600 px-4 py-2 rounded">Approve</button>
-            <button onclick="reject('${tx.id}')" class="bg-red-600 px-4 py-2 rounded">Reject</button>
-          </div>
-        </div>
-      `).join('');
+      const el = document.getElementById('list');
+      if (!data.length) { el.innerHTML = '<p class="text-slate-400">No pending withdrawals</p>'; return; }
+      el.innerHTML = data.map(tx => `<div class="bg-slate-700/50 rounded-xl p-4 flex justify-between items-center border border-slate-600"><div><div class="font-mono text-sm">${tx.playerId}</div><div class="text-2xl text-amber-400 font-semibold">${Math.abs(tx.amount).toFixed(2)}</div><div class="text-xs text-slate-500">${new Date(tx.createdAt).toLocaleString()}</div></div><div class="flex gap-2"><button onclick="act('${tx.id}','approve')" class="bg-emerald-600 px-5 py-2 rounded-lg">Approve</button><button onclick="act('${tx.id}','reject')" class="bg-red-600 px-5 py-2 rounded-lg">Reject</button></div></div>`).join('');
     }
-
-    async function approve(id) {
-      const res = await api('/admin/withdrawals/' + id + '/approve', { method: 'POST' });
-      alert(res.message);
-      loadPending();
-    }
-
-    async function reject(id) {
-      const res = await api('/admin/withdrawals/' + id + '/reject', { method: 'POST' });
-      alert(res.message);
-      loadPending();
-    }
-
-    loadPending();
-    setInterval(loadPending, 10000);
+    async function act(id, type) { const res = await api('/admin/withdrawals/' + id + '/' + type, { method: 'POST' }); alert(res.message || 'Done'); load(); }
+    load(); setInterval(load, 8000);
   </script>
 </body>
 </html>
